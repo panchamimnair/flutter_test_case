@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Login with Mobile'), findsOneWidget);
-    expect(find.text('Send OTP'), findsOneWidget);
+    expect(find.text('Login or create an Account'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 }

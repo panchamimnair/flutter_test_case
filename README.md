@@ -1,17 +1,28 @@
-# flutter_test_case
+# Flutter Test Case — TotalX 2026
 
-A new Flutter project.
+## Overview
 
-## Getting Started
+Flutter application built for the TotalX Flutter Test Case. The app implements mobile OTP login, add user (with image), user search, age-category sorting, and lazy-loaded user list.
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- **Login Page**
+  - Mobile number input and OTP verification flow.
+  - MSG91 integration approach: `sendotp_sdk` is included; production must proxy OTP requests through a backend so `widgetId` / `tokenAuth` never live in the client.
+  - For this demo, OTP is mocked with **`123456`** so the app runs without exposing credentials.
+- **Add User**
+  - Name, 10-digit phone number, age, and optional profile image via `image_picker`.
+- **User List**
+  - Lazy loading pagination (10 users per page).
+  - Loads more when scrolling near the bottom.
+- **Search User**
+  - Search by name or phone number with 300ms debounce.
+- **Sorting**
+  - Sort by age category:
+    - **Above 60 — Older**
+    - **Below 60 — Younger**
+    - **All**
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Architecture
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**MVVM + BLoC**

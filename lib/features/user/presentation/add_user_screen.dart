@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../data/repositories/user_repository.dart';
 import '../bloc/add_user_bloc.dart';
 
@@ -85,8 +86,19 @@ class _AddUserFormState extends State<_AddUserForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Add User'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        elevation: 0,
+        title: const Text(
+          'Add A New User',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.black87,
+          ),
+        ),
       ),
       body: SafeArea(
         child: BlocConsumer<AddUserBloc, AddUserState>(
@@ -106,26 +118,27 @@ class _AddUserFormState extends State<_AddUserForm> {
             final isLoading = state is AddUserLoading;
 
             return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const SizedBox(height: 8),
                     Center(
                       child: GestureDetector(
                         onTap: isLoading ? null : _pickImage,
                         child: CircleAvatar(
-                          radius: 48,
-                          backgroundColor: Colors.deepPurple.shade50,
+                          radius: 40,
+                          backgroundColor: AppTheme.primaryBlue,
                           backgroundImage: _imageBytes != null
                               ? MemoryImage(_imageBytes!)
                               : null,
                           child: _imageBytes == null
                               ? const Icon(
-                                  Icons.add_a_photo,
-                                  size: 32,
-                                  color: Colors.deepPurple,
+                                  Icons.person,
+                                  size: 44,
+                                  color: Colors.white,
                                 )
                               : null,
                         ),
@@ -135,17 +148,26 @@ class _AddUserFormState extends State<_AddUserForm> {
                     const Center(
                       child: Text(
                         'Tap to select profile image',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(fontSize: 12, color: Colors.black45),
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
                     TextFormField(
                       controller: _nameController,
                       textCapitalization: TextCapitalization.words,
                       decoration: const InputDecoration(
-                        labelText: 'Full Name',
-                        prefixIcon: Icon(Icons.person_outline),
-                        border: OutlineInputBorder(),
+                        labelText: 'Name',
+                        hintText: 'Sam Cuman',
+                        border: UnderlineInputBorder(),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFE0E0E0)),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: AppTheme.primaryBlue,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                       validator: (v) {
                         if (v == null || v.trim().isEmpty) {
@@ -161,9 +183,19 @@ class _AddUserFormState extends State<_AddUserForm> {
                       maxLength: 10,
                       decoration: const InputDecoration(
                         labelText: 'Phone Number',
+                        hintText: '9876543210',
                         prefixText: '+91 ',
-                        prefixIcon: Icon(Icons.phone_outlined),
-                        border: OutlineInputBorder(),
+                        counterText: '',
+                        border: UnderlineInputBorder(),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFE0E0E0)),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: AppTheme.primaryBlue,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                       validator: (v) {
                         final text = v?.trim() ?? '';
@@ -173,14 +205,23 @@ class _AddUserFormState extends State<_AddUserForm> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 16),
                     TextFormField(
                       controller: _ageController,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'Age',
-                        prefixIcon: Icon(Icons.cake_outlined),
-                        border: OutlineInputBorder(),
+                        hintText: '43',
+                        border: UnderlineInputBorder(),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Color(0xFFE0E0E0)),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: AppTheme.primaryBlue,
+                            width: 1.5,
+                          ),
+                        ),
                       ),
                       validator: (v) {
                         final age = int.tryParse(v?.trim() ?? '');
@@ -190,22 +231,46 @@ class _AddUserFormState extends State<_AddUserForm> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: isLoading ? null : _submit,
-                        child: isLoading
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text('Save User'),
-                      ),
+                    const SizedBox(height: 32),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        SizedBox(
+                          width: 100,
+                          height: 40,
+                          child: OutlinedButton(
+                            onPressed: isLoading
+                                ? null
+                                : () => Navigator.of(context).pop(false),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.black54,
+                              side: const BorderSide(color: Color(0xFFE0E0E0)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          width: 100,
+                          height: 40,
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : _submit,
+                            child: isLoading
+                                ? const SizedBox(
+                                    height: 18,
+                                    width: 18,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Save'),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

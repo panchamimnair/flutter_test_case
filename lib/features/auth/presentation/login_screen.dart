@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/theme/app_theme.dart';
 import '../bloc/auth_bloc.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -24,14 +25,14 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: BlocConsumer<AuthBloc, AuthState>(
             listener: (context, state) {
               if (state is OtpSent) {
                 setState(() => _otpStage = true);
-
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('OTP sent. Demo OTP: 123456'),
@@ -49,21 +50,98 @@ class _LoginScreenState extends State<LoginScreen> {
               final isLoading = state is AuthLoading;
 
               return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SizedBox(height: 12),
                   Text(
-                    _otpStage ? 'Enter OTP' : 'Login with Mobile',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    _otpStage
+                        ? 'Verify your mobile number'
+                        : 'Login or create an Account',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Colors.black54,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 24),
+                  Center(
+                    child: Column(
+                      children: [
+                        Text(
+                          _otpStage ? 'Enter OTP' : 'Welcome',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.primaryBlue,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _otpStage ? 'TOTAL-X' : 'TOTAL-X',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.black87,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Expanded(
+                    child: Center(
+                      child: Container(
+                        width: double.infinity,
+                        constraints: const BoxConstraints(maxHeight: 220),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF3FF),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: const BoxDecoration(
+                                color: AppTheme.primaryBlue,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                _otpStage
+                                    ? Icons.lock_outline
+                                    : Icons.phone_android,
+                                size: 48,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              _otpStage
+                                  ? 'Enter the 6-digit code sent to +91 ${_phoneController.text}'
+                                  : 'Secure mobile authentication powered by MSG91',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   if (!_otpStage)
                     TextField(
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
+                      maxLength: 10,
                       decoration: const InputDecoration(
                         labelText: 'Phone Number',
                         prefixText: '+91 ',
-                        border: OutlineInputBorder(),
+                        counterText: '',
+                        prefixIcon: Icon(Icons.phone_outlined),
                       ),
                     ),
                   if (_otpStage)
@@ -72,20 +150,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.number,
                       maxLength: 6,
                       decoration: const InputDecoration(
-                        labelText: 'OTP',
-                        border: OutlineInputBorder(),
+                        labelText: 'OTP (Demo: 123456)',
+                        counterText: '',
+                        prefixIcon: Icon(Icons.lock_outline),
                       ),
                     ),
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
-                    height: 48,
+                    height: 50,
                     child: ElevatedButton(
                       onPressed: isLoading
                           ? null
                           : () {
                               final bloc = context.read<AuthBloc>();
-
                               if (!_otpStage) {
                                 bloc.add(
                                   SendOtpRequested(
@@ -111,8 +189,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             )
                           : Text(
-                              _otpStage ? 'Verify & Continue' : 'Send OTP',
+                              _otpStage ? 'Verify & Continue' : 'Continue',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Center(
+                    child: Text(
+                      'By continuing, you agree to our Terms & Conditions',
+                      style: TextStyle(fontSize: 11, color: Colors.black45),
                     ),
                   ),
                 ],
