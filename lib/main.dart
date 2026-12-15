@@ -25,6 +25,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'TotalX Flutter Test',
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         home: const LoginScreen(),
         routes: {
