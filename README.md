@@ -1,28 +1,51 @@
-# Flutter Test Case — TotalX 2026
+# TotalX Flutter Test Case (2026)
 
-## Overview
+Flutter application built for the **TotalX Software** Flutter Test Case.  
+It implements mobile OTP login, add user (with image), user search by name/phone, age-category sorting, and a lazy-loaded user list.
 
-Flutter application built for the TotalX Flutter Test Case. The app implements mobile OTP login, add user (with image), user search, age-category sorting, and lazy-loaded user list.
+---
 
-## Features
+## Tech Stack & Architecture
 
-- **Login Page**
-  - Mobile number input and OTP verification flow.
-  - MSG91 integration approach: `sendotp_sdk` is included; production must proxy OTP requests through a backend so `widgetId` / `tokenAuth` never live in the client.
-  - For this demo, OTP is mocked with **`123456`** so the app runs without exposing credentials.
-- **Add User**
-  - Name, 10-digit phone number, age, and optional profile image via `image_picker`.
-- **User List**
-  - Lazy loading pagination (10 users per page).
-  - Loads more when scrolling near the bottom.
-- **Search User**
-  - Search by name or phone number with 300ms debounce.
-- **Sorting**
-  - Sort by age category:
-    - **Above 60 — Older**
-    - **Below 60 — Younger**
-    - **All**
+- **Framework:** Flutter (Dart 3 / Material 3)
+- **State Management:** `flutter_bloc` + `equatable`
+- **Architecture:** MVVM + Feature-first BLoC (`core/`, `data/`, `features/`)
+- **Networking:** `http` (for MSG91 backend proxy structure)
+- **Auth SDK:** `sendotp_sdk` + backend proxy contract (see MSG91 section)
+- **Image Picker:** `image_picker`
 
-## Architecture
+### Folder Structure
 
-**MVVM + BLoC**
+```text
+lib/
+├── core/
+│   └── theme/
+│       └── app_theme.dart
+├── data/
+│   ├── datasources/
+│   │   └── user_mock_datasource.dart
+│   ├── models/
+│   │   └── user.dart
+│   └── repositories/
+│       ├── auth_repository.dart
+│       └── user_repository.dart
+├── features/
+│   ├── auth/
+│   │   ├── bloc/
+│   │   │   ├── auth_bloc.dart
+│   │   │   ├── auth_event.dart
+│   │   │   └── auth_state.dart
+│   │   └── presentation/
+│   │       └── login_screen.dart
+│   └── user/
+│       ├── bloc/
+│       │   ├── add_user_bloc.dart
+│       │   ├── add_user_event.dart
+│       │   ├── add_user_state.dart
+│       │   ├── user_list_bloc.dart
+│       │   ├── user_list_event.dart
+│       │   └── user_list_state.dart
+│       └── presentation/
+│           ├── add_user_screen.dart
+│           └── user_list_screen.dart
+└── main.dart
