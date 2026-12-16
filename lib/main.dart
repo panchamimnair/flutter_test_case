@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'core/theme/app_theme.dart';
-import 'data/datasources/user_mock_datasource.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/user_repository.dart';
 import 'features/auth/bloc/auth_bloc.dart';
@@ -37,7 +36,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userRepository = UserRepositoryImpl(UserMockDataSource());
+    final UserRepository userRepository = FirestoreUserRepository();
 
     return MultiBlocProvider(
       providers: [
