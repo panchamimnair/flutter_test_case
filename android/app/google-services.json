@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "695014651292-id8i0u0g5ljreoqkstd8jfa9jl8am521.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.totalx.flutter_test_case",
+            "certificate_hash": "36918f5ecd98e76c3824614b62f82b3ae4b9d7ba"
+          }
+        },
+        {
           "client_id": "695014651292-2imelftrblnr10ujil3mdjtpnb0nui7k.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "695014651292-2imelftrblnr10ujil3mdjtpnb0nui7k.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "695014651292-c6rioqdosl7ih9qvbh4n73m0pb8pnfuj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.totalx.flutterTestCase"
+              }
             }
           ]
         }
