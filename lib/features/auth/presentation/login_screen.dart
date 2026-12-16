@@ -34,16 +34,14 @@ class _LoginScreenState extends State<LoginScreen> {
               if (state is OtpSent) {
                 setState(() => _otpStage = true);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('OTP sent. Demo OTP: 123456'),
-                  ),
+                  const SnackBar(content: Text('OTP sent. Demo OTP: 123456')),
                 );
               } else if (state is AuthAuthenticated) {
                 Navigator.of(context).pushReplacementNamed('/users');
               } else if (state is AuthError) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.message)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(state.message)));
               }
             },
             builder: (context, state) {

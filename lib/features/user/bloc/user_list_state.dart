@@ -43,12 +43,12 @@ class UserListState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        users,
-        hasReachedMax,
-        isLoadingMore,
-        searchQuery,
-        sortOption,
-        errorMessage,
-      ];
+    status,
+    users,
+    hasReachedMax,
+    isLoadingMore,
+    searchQuery,
+    sortOption,
+    errorMessage,
+  ];
 }

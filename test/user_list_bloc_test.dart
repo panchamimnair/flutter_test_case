@@ -15,10 +15,7 @@ void main() {
     await bloc.close();
   });
 
-  Future<void> waitForStatus(
-    UserListBloc bloc,
-    UserListStatus target,
-  ) async {
+  Future<void> waitForStatus(UserListBloc bloc, UserListStatus target) async {
     await bloc.stream.firstWhere((s) => s.status == target);
   }
 

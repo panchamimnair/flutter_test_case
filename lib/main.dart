@@ -31,17 +31,13 @@ class MyApp extends StatelessWidget {
     final userRepository = UserRepositoryImpl(UserMockDataSource());
 
     return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => AuthBloc(authRepository)),
-      ],
+      providers: [BlocProvider(create: (_) => AuthBloc(authRepository))],
       child: MaterialApp(
         title: 'TotalX Flutter Test',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         home: const LoginScreen(),
-        routes: {
-          '/users': (_) => UserListScreen(repository: userRepository),
-        },
+        routes: {'/users': (_) => UserListScreen(repository: userRepository)},
       ),
     );
   }

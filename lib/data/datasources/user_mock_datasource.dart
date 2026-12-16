@@ -5,25 +5,61 @@ class UserMockDataSource {
 
   static List<User> _generateInitialUsers() {
     final names = [
-      'Aarav Sharma', 'Vivaan Patel', 'Aditya Verma', 'Diya Nair', 'Ananya Iyer',
-      'Rohan Mehta', 'Ishaan Gupta', 'Kavya Reddy', 'Arjun Singh', 'Meera Joshi',
-      'Karan Malhotra', 'Priya Desai', 'Rahul Kulkarni', 'Sneha Kapoor', 'Vikram Rao',
-      'Neha Bhatt', 'Siddharth Menon', 'Pooja Chawla', 'Amit Tiwari', 'Riya Sen',
-      'Manish Agarwal', 'Lakshmi Pillai', 'Suresh Kumar', 'Geeta Devi', 'Rameshwar Prasad',
-      'Kamala Bai', 'Mohan Das', 'Shanti Devi', 'Rajesh Khanna', 'Sunita Williams',
-      'Harish Chandra', 'Usha Rani', 'Dinesh Yadav', 'Radha Krishna', 'Prakash Jha',
-      'Asha Parekh', 'Narendra Modi', 'Sarojini Naidu', 'Bharat Ratna', 'Indira Gandhi',
-      'Jawahar Lal', 'Lal Bahadur', 'Atal Bihari', 'Abdul Kalam', 'Vikram Sarabhai',
+      'Aarav Sharma',
+      'Vivaan Patel',
+      'Aditya Verma',
+      'Diya Nair',
+      'Ananya Iyer',
+      'Rohan Mehta',
+      'Ishaan Gupta',
+      'Kavya Reddy',
+      'Arjun Singh',
+      'Meera Joshi',
+      'Karan Malhotra',
+      'Priya Desai',
+      'Rahul Kulkarni',
+      'Sneha Kapoor',
+      'Vikram Rao',
+      'Neha Bhatt',
+      'Siddharth Menon',
+      'Pooja Chawla',
+      'Amit Tiwari',
+      'Riya Sen',
+      'Manish Agarwal',
+      'Lakshmi Pillai',
+      'Suresh Kumar',
+      'Geeta Devi',
+      'Rameshwar Prasad',
+      'Kamala Bai',
+      'Mohan Das',
+      'Shanti Devi',
+      'Rajesh Khanna',
+      'Sunita Williams',
+      'Harish Chandra',
+      'Usha Rani',
+      'Dinesh Yadav',
+      'Radha Krishna',
+      'Prakash Jha',
+      'Asha Parekh',
+      'Narendra Modi',
+      'Sarojini Naidu',
+      'Bharat Ratna',
+      'Indira Gandhi',
+      'Jawahar Lal',
+      'Lal Bahadur',
+      'Atal Bihari',
+      'Abdul Kalam',
+      'Vikram Sarabhai',
     ];
 
     return List.generate(names.length, (index) {
       // Mix ages so both <=60 (younger) and >60 (older) have plenty of entries
       final int age = index % 3 == 0
-          ? 61 + (index % 20)   // Above 60
-          : 20 + (index % 35);  // Below or equal to 60
+          ? 61 +
+                (index % 20) // Above 60
+          : 20 + (index % 35); // Below or equal to 60
 
-      final String phone =
-          '98765${(10000 + index).toString().padLeft(5, '0')}';
+      final String phone = '98765${(10000 + index).toString().padLeft(5, '0')}';
 
       return User(
         id: 'u_${index + 1}',
@@ -70,8 +106,7 @@ class UserMockDataSource {
     final query = searchQuery.trim().toLowerCase();
     if (query.isEmpty) return _users.length;
     return _users.where((u) {
-      return u.name.toLowerCase().contains(query) ||
-          u.phone.contains(query);
+      return u.name.toLowerCase().contains(query) || u.phone.contains(query);
     }).length;
   }
 }

@@ -121,10 +121,10 @@ class UserListBloc extends Bloc<UserListEvent, UserListState> {
       final nextUsers = results[0] as List<User>;
       final totalCount = results[1] as int;
 
-      final combined = _applySort(
-        [...state.users, ...nextUsers],
-        state.sortOption,
-      );
+      final combined = _applySort([
+        ...state.users,
+        ...nextUsers,
+      ], state.sortOption);
 
       emit(
         state.copyWith(

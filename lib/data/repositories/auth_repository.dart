@@ -29,10 +29,7 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> verifyOtp({
-    required String phone,
-    required String otp,
-  }) async {
+  Future<void> verifyOtp({required String phone, required String otp}) async {
     await Future.delayed(const Duration(milliseconds: 600));
 
     if (otp != '123456') {
@@ -53,10 +50,8 @@ class Msg91AuthRepository implements AuthRepository {
   final String baseUrl;
   final http.Client _client;
 
-  Msg91AuthRepository({
-    required this.baseUrl,
-    http.Client? client,
-  }) : _client = client ?? http.Client();
+  Msg91AuthRepository({required this.baseUrl, http.Client? client})
+    : _client = client ?? http.Client();
 
   String _formatIdentifier(String phone) {
     final digits = phone.replaceAll(RegExp(r'\D'), '');
@@ -92,32 +87,22 @@ class Msg91AuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> verifyOtp({
-    required String phone,
-    required String otp,
-  }) async {
+  Future<void> verifyOtp({required String phone, required String otp}) async {
     try {
       final response = await _client.post(
         Uri.parse('$baseUrl/verifyOtp'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'identifier': _formatIdentifier(phone),
-          'otp': otp,
-        }),
+        body: jsonEncode({'identifier': _formatIdentifier(phone), 'otp': otp}),
       );
 
       if (response.statusCode != 200) {
         final body = _tryDecode(response.body);
-        throw AuthException(
-          body['message']?.toString() ?? 'Invalid OTP',
-        );
+        throw AuthException(body['message']?.toString() ?? 'Invalid OTP');
       }
     } on AuthException {
       rethrow;
     } catch (_) {
-      throw const AuthException(
-        'Unable to verify OTP. Check your connection.',
-      );
+      throw const AuthException('Unable to verify OTP. Check your connection.');
     }
   }
 

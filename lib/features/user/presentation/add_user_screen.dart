@@ -63,9 +63,9 @@ class _AddUserFormState extends State<_AddUserForm> {
       });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to pick image: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
     }
   }
 
@@ -74,13 +74,13 @@ class _AddUserFormState extends State<_AddUserForm> {
 
     final age = int.tryParse(_ageController.text.trim()) ?? 0;
     context.read<AddUserBloc>().add(
-          SubmitAddUser(
-            name: _nameController.text.trim(),
-            phone: _phoneController.text.trim(),
-            age: age,
-            imageUrl: _imageBase64,
-          ),
-        );
+      SubmitAddUser(
+        name: _nameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        age: age,
+        imageUrl: _imageBase64,
+      ),
+    );
   }
 
   @override
@@ -109,9 +109,9 @@ class _AddUserFormState extends State<_AddUserForm> {
               );
               Navigator.of(context).pop(true);
             } else if (state is AddUserError) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.message)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
             }
           },
           builder: (context, state) {

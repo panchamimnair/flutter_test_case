@@ -1,10 +1,6 @@
 part of 'user_list_bloc.dart';
 
-enum AgeSortOption {
-  all,
-  above60,
-  below60,
-}
+enum AgeSortOption { all, above60, below60 }
 
 abstract class UserListEvent extends Equatable {
   const UserListEvent();

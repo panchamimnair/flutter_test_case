@@ -109,21 +109,12 @@ class _UserListViewState extends State<_UserListView> {
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Text(
                     'Sort',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
                 buildOption(AgeSortOption.all, 'All'),
-                buildOption(
-                  AgeSortOption.below60,
-                  'Age Below 60 (Younger)',
-                ),
-                buildOption(
-                  AgeSortOption.above60,
-                  'Age Above 60 (Older)',
-                ),
+                buildOption(AgeSortOption.below60, 'Age Below 60 (Younger)'),
+                buildOption(AgeSortOption.above60, 'Age Above 60 (Older)'),
               ],
             ),
           ),
@@ -142,10 +133,7 @@ class _UserListViewState extends State<_UserListView> {
         if (user.imageUrl!.startsWith('data:image')) {
           final base64Str = user.imageUrl!.split(',').last;
           final Uint8List bytes = base64Decode(base64Str);
-          return CircleAvatar(
-            radius: 22,
-            backgroundImage: MemoryImage(bytes),
-          );
+          return CircleAvatar(radius: 22, backgroundImage: MemoryImage(bytes));
         } else {
           return CircleAvatar(
             radius: 22,
@@ -195,10 +183,7 @@ class _UserListViewState extends State<_UserListView> {
             ),
             Text(
               'Users',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -232,21 +217,22 @@ class _UserListViewState extends State<_UserListView> {
                                 icon: const Icon(Icons.clear, size: 18),
                                 onPressed: () {
                                   _searchController.clear();
-                                  context
-                                      .read<UserListBloc>()
-                                      .add(const SearchQueryChanged(''));
+                                  context.read<UserListBloc>().add(
+                                    const SearchQueryChanged(''),
+                                  );
                                   setState(() {});
                                 },
                               )
                             : null,
                         fillColor: const Color(0xFFF3F4F6),
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                        ),
                       ),
                       onChanged: (value) {
-                        context
-                            .read<UserListBloc>()
-                            .add(SearchQueryChanged(value));
+                        context.read<UserListBloc>().add(
+                          SearchQueryChanged(value),
+                        );
                         setState(() {});
                       },
                     ),
@@ -316,9 +302,9 @@ class _UserListViewState extends State<_UserListView> {
                           Text(state.errorMessage ?? 'Something went wrong'),
                           const SizedBox(height: 12),
                           ElevatedButton(
-                            onPressed: () => context
-                                .read<UserListBloc>()
-                                .add(const LoadInitialUsers()),
+                            onPressed: () => context.read<UserListBloc>().add(
+                              const LoadInitialUsers(),
+                            ),
                             child: const Text('Retry'),
                           ),
                         ],
@@ -327,9 +313,7 @@ class _UserListViewState extends State<_UserListView> {
                   }
 
                   if (state.users.isEmpty) {
-                    return const Center(
-                      child: Text('No users found'),
-                    );
+                    return const Center(child: Text('No users found'));
                   }
 
                   return ListView.separated(
@@ -346,8 +330,7 @@ class _UserListViewState extends State<_UserListView> {
                             child: SizedBox(
                               height: 24,
                               width: 24,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             ),
                           ),
                         );
