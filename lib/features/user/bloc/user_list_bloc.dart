@@ -25,6 +25,7 @@ class UserListBloc extends Bloc<UserListEvent, UserListState> {
     final sorted = List<User>.from(list);
     switch (option) {
       case AgeSortOption.above60:
+        // Above 60 first, highest age first (Older)
         sorted.sort((a, b) {
           if (a.isAbove60 != b.isAbove60) {
             return a.isAbove60 ? -1 : 1;
@@ -33,6 +34,7 @@ class UserListBloc extends Bloc<UserListEvent, UserListState> {
         });
         break;
       case AgeSortOption.below60:
+        // Below 60 first, lowest age first (Younger)
         sorted.sort((a, b) {
           if (a.isAbove60 != b.isAbove60) {
             return a.isAbove60 ? 1 : -1;
@@ -62,17 +64,24 @@ class UserListBloc extends Bloc<UserListEvent, UserListState> {
     );
 
     try {
-      final result = await _repository.fetchUsers(
-        page: 0,
-        pageSize: _pageSize,
-        searchQuery: state.searchQuery,
-      );
+      final results = await Future.wait([
+        _repository.fetchUsers(
+          page: 0,
+          pageSize: _pageSize,
+          searchQuery: state.searchQuery,
+        ),
+        _repository.getTotalCount(searchQuery: state.searchQuery),
+      ]);
+
+      final firstPage = results[0] as List<User>;
+      final totalCount = results[1] as int;
 
       emit(
         state.copyWith(
           status: UserListStatus.success,
-          users: _applySort(result, state.sortOption),
-          hasReachedMax: result.length < _pageSize,
+          users: _applySort(firstPage, state.sortOption),
+          hasReachedMax:
+              firstPage.length >= totalCount || firstPage.length < _pageSize,
         ),
       );
     } catch (e) {
@@ -99,14 +108,21 @@ class UserListBloc extends Bloc<UserListEvent, UserListState> {
 
     try {
       final nextPage = state.users.length ~/ _pageSize;
-      final result = await _repository.fetchUsers(
-        page: nextPage,
-        pageSize: _pageSize,
-        searchQuery: state.searchQuery,
-      );
+
+      final results = await Future.wait([
+        _repository.fetchUsers(
+          page: nextPage,
+          pageSize: _pageSize,
+          searchQuery: state.searchQuery,
+        ),
+        _repository.getTotalCount(searchQuery: state.searchQuery),
+      ]);
+
+      final nextUsers = results[0] as List<User>;
+      final totalCount = results[1] as int;
 
       final combined = _applySort(
-        [...state.users, ...result],
+        [...state.users, ...nextUsers],
         state.sortOption,
       );
 
@@ -114,7 +130,8 @@ class UserListBloc extends Bloc<UserListEvent, UserListState> {
         state.copyWith(
           users: combined,
           isLoadingMore: false,
-          hasReachedMax: result.length < _pageSize,
+          hasReachedMax:
+              combined.length >= totalCount || nextUsers.length < _pageSize,
         ),
       );
     } catch (e) {
