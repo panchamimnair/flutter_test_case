@@ -221,7 +221,7 @@ class _UserListViewState extends State<_UserListView> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search by name',
+                        hintText: 'Search by name or phone number',
                         hintStyle: const TextStyle(
                           fontSize: 14,
                           color: Colors.black45,

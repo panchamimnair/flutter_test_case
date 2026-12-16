@@ -1,11 +1,14 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/repositories/auth_repository.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc() : super(AuthInitial()) {
+  final AuthRepository _repository;
+
+  AuthBloc(this._repository) : super(AuthInitial()) {
     on<SendOtpRequested>(_onSendOtp);
     on<VerifyOtpRequested>(_onVerifyOtp);
   }
@@ -16,14 +19,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
 
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (event.phone.length < 10) {
-      emit(const AuthError('Enter a valid 10-digit phone number'));
-      return;
+    try {
+      await _repository.sendOtp(event.phone.trim());
+      emit(OtpSent(event.phone.trim()));
+    } on AuthException catch (e) {
+      emit(AuthError(e.message));
+    } catch (_) {
+      emit(const AuthError('Something went wrong. Please try again.'));
     }
-
-    emit(OtpSent(event.phone));
   }
 
   Future<void> _onVerifyOtp(
@@ -32,12 +35,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
 
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (event.otp == '123456') {
+    try {
+      await _repository.verifyOtp(
+        phone: event.phone.trim(),
+        otp: event.otp.trim(),
+      );
       emit(AuthAuthenticated());
-    } else {
-      emit(const AuthError('Invalid OTP. Use 123456 for demo.'));
+    } on AuthException catch (e) {
+      emit(AuthError(e.message));
+    } catch (_) {
+      emit(const AuthError('Something went wrong. Please try again.'));
     }
   }
 }
