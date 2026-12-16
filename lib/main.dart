@@ -26,18 +26,26 @@ Future<void> main() async {
         _googleServerClientId.isNotEmpty ? _googleServerClientId : null,
   );
 
-  runApp(MyApp(authRepository: authRepository));
+  runApp(
+    MyApp(
+      authRepository: authRepository,
+      userRepository: FirestoreUserRepository(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
   final AuthRepository authRepository;
+  final UserRepository userRepository;
 
-  const MyApp({super.key, required this.authRepository});
+  const MyApp({
+    super.key,
+    required this.authRepository,
+    required this.userRepository,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final UserRepository userRepository = FirestoreUserRepository();
-
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => AuthBloc(authRepository)),
