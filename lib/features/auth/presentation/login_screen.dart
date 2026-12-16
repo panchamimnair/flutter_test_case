@@ -3,24 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/theme/app_theme.dart';
 import '../bloc/auth_bloc.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
-
-  @override
-  State<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends State<LoginScreen> {
-  final _phoneController = TextEditingController();
-  final _otpController = TextEditingController();
-  bool _otpStage = false;
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    _otpController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,17 +15,12 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: BlocConsumer<AuthBloc, AuthState>(
             listener: (context, state) {
-              if (state is OtpSent) {
-                setState(() => _otpStage = true);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('OTP sent. Demo OTP: 123456')),
-                );
-              } else if (state is AuthAuthenticated) {
+              if (state is AuthAuthenticated) {
                 Navigator.of(context).pushReplacementNamed('/users');
               } else if (state is AuthError) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(state.message)));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(state.message)),
+                );
               }
             },
             builder: (context, state) {
@@ -51,32 +30,30 @@ class _LoginScreenState extends State<LoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 12),
-                  Text(
-                    _otpStage
-                        ? 'Verify your mobile number'
-                        : 'Login or create an Account',
-                    style: const TextStyle(
+                  const Text(
+                    'Login or create an Account',
+                    style: TextStyle(
                       fontSize: 13,
                       color: Colors.black54,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Center(
+                  const Center(
                     child: Column(
                       children: [
                         Text(
-                          _otpStage ? 'Enter OTP' : 'Welcome',
-                          style: const TextStyle(
+                          'Welcome',
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.primaryBlue,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
-                          _otpStage ? 'TOTAL-X' : 'TOTAL-X',
-                          style: const TextStyle(
+                          'TOTAL-X',
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             color: Colors.black87,
@@ -105,23 +82,22 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: AppTheme.primaryBlue,
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                _otpStage
-                                    ? Icons.lock_outline
-                                    : Icons.phone_android,
+                              child: const Icon(
+                                Icons.verified_user_outlined,
                                 size: 48,
                                 color: Colors.white,
                               ),
                             ),
                             const SizedBox(height: 16),
-                            Text(
-                              _otpStage
-                                  ? 'Enter the 6-digit code sent to +91 ${_phoneController.text}'
-                                  : 'Secure mobile authentication powered by MSG91',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.black54,
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 24),
+                              child: Text(
+                                'Secure authentication powered by Firebase Google Sign-In',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.black54,
+                                ),
                               ),
                             ),
                           ],
@@ -130,68 +106,60 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  if (!_otpStage)
-                    TextField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      maxLength: 10,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        prefixText: '+91 ',
-                        counterText: '',
-                        prefixIcon: Icon(Icons.phone_outlined),
-                      ),
-                    ),
-                  if (_otpStage)
-                    TextField(
-                      controller: _otpController,
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
-                      decoration: const InputDecoration(
-                        labelText: 'OTP (Demo: 123456)',
-                        counterText: '',
-                        prefixIcon: Icon(Icons.lock_outline),
-                      ),
-                    ),
-                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
-                    child: ElevatedButton(
+                    child: OutlinedButton(
                       onPressed: isLoading
                           ? null
-                          : () {
-                              final bloc = context.read<AuthBloc>();
-                              if (!_otpStage) {
-                                bloc.add(
-                                  SendOtpRequested(
-                                    _phoneController.text.trim(),
-                                  ),
-                                );
-                              } else {
-                                bloc.add(
-                                  VerifyOtpRequested(
-                                    _phoneController.text.trim(),
-                                    _otpController.text.trim(),
-                                  ),
-                                );
-                              }
-                            },
+                          : () => context
+                              .read<AuthBloc>()
+                              .add(const GoogleSignInRequested()),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.black87,
+                        side: const BorderSide(color: Color(0xFFE0E0E0)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
                       child: isLoading
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 2,
-                              ),
+                              child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(
-                              _otpStage ? 'Verify & Continue' : 'Continue',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 22,
+                                  height: 22,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: const Color(0xFFE0E0E0),
+                                    ),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: const Text(
+                                    'G',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppTheme.primaryBlue,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Text(
+                                  'Continue with Google',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                     ),
                   ),

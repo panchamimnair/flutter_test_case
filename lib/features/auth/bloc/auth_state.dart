@@ -11,16 +11,18 @@ class AuthInitial extends AuthState {}
 
 class AuthLoading extends AuthState {}
 
-class OtpSent extends AuthState {
-  final String phone;
+class AuthAuthenticated extends AuthState {
+  final String displayName;
+  final String email;
 
-  const OtpSent(this.phone);
+  const AuthAuthenticated({
+    required this.displayName,
+    required this.email,
+  });
 
   @override
-  List<Object?> get props => [phone];
+  List<Object?> get props => [displayName, email];
 }
-
-class AuthAuthenticated extends AuthState {}
 
 class AuthError extends AuthState {
   final String message;

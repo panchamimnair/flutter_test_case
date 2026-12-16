@@ -7,21 +7,10 @@ abstract class AuthEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class SendOtpRequested extends AuthEvent {
-  final String phone;
-
-  const SendOtpRequested(this.phone);
-
-  @override
-  List<Object?> get props => [phone];
+class GoogleSignInRequested extends AuthEvent {
+  const GoogleSignInRequested();
 }
 
-class VerifyOtpRequested extends AuthEvent {
-  final String phone;
-  final String otp;
-
-  const VerifyOtpRequested(this.phone, this.otp);
-
-  @override
-  List<Object?> get props => [phone, otp];
+class SignOutRequested extends AuthEvent {
+  const SignOutRequested();
 }

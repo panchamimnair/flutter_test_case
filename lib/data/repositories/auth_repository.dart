@@ -1,6 +1,6 @@
-import 'dart:convert';
-
-import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthException implements Exception {
   final String message;
@@ -12,106 +12,107 @@ class AuthException implements Exception {
 }
 
 abstract class AuthRepository {
-  Future<void> sendOtp(String phone);
-  Future<void> verifyOtp({required String phone, required String otp});
+  Future<User> signInWithGoogle();
+  Future<void> signOut();
+  User? get currentUser;
 }
 
-/// Demo repository used when no MSG91 backend proxy URL is configured.
-/// Accepts any valid 10-digit phone and OTP `123456`.
+/// Demo repository used in tests so widget/unit tests do not require Firebase.
 class MockAuthRepository implements AuthRepository {
-  @override
-  Future<void> sendOtp(String phone) async {
-    await Future.delayed(const Duration(milliseconds: 600));
+  User? _mockUser;
 
-    if (phone.length != 10 || int.tryParse(phone) == null) {
-      throw const AuthException('Enter a valid 10-digit phone number');
-    }
+  @override
+  User? get currentUser => _mockUser;
+
+  @override
+  Future<User> signInWithGoogle() async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    throw const AuthException(
+      'Google Sign-In is mocked in tests. Use FirebaseGoogleAuthRepository in the app.',
+    );
   }
 
   @override
-  Future<void> verifyOtp({required String phone, required String otp}) async {
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (otp != '123456') {
-      throw const AuthException('Invalid OTP. Use 123456 for demo.');
-    }
+  Future<void> signOut() async {
+    _mockUser = null;
   }
 }
 
-/// Production-ready MSG91 repository structure.
+/// Firebase Google Sign-In repository.
 ///
-/// MSG91 credentials (`widgetId`, `tokenAuth`) MUST live on your backend
-/// proxy server — never in the Flutter client.
-///
-/// Backend proxy contract:
-///   POST {baseUrl}/sendOtp    body: {"identifier": "+919876543210"}
-///   POST {baseUrl}/verifyOtp  body: {"identifier": "+919876543210", "otp": "123456"}
-class Msg91AuthRepository implements AuthRepository {
-  final String baseUrl;
-  final http.Client _client;
+/// - On Web: uses FirebaseAuth.signInWithPopup(GoogleAuthProvider()) directly.
+/// - On Android/iOS: uses google_sign_in v7 + FirebaseAuth.signInWithCredential.
+class FirebaseGoogleAuthRepository implements AuthRepository {
+  final FirebaseAuth _firebaseAuth;
+  final String? serverClientId;
 
-  Msg91AuthRepository({required this.baseUrl, http.Client? client})
-    : _client = client ?? http.Client();
+  FirebaseGoogleAuthRepository({
+    FirebaseAuth? firebaseAuth,
+    this.serverClientId,
+  }) : _firebaseAuth = firebaseAuth ?? FirebaseAuth.instance;
 
-  String _formatIdentifier(String phone) {
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    return digits.startsWith('91') ? '+$digits' : '+91$digits';
+  @override
+  User? get currentUser => _firebaseAuth.currentUser;
+
+  @override
+  Future<User> signInWithGoogle() async {
+    try {
+      if (kIsWeb) {
+        final googleProvider = GoogleAuthProvider()
+          ..addScope('email')
+          ..addScope('profile');
+
+        final userCredential =
+            await _firebaseAuth.signInWithPopup(googleProvider);
+        final user = userCredential.user;
+        if (user == null) {
+          throw const AuthException('Google Sign-In was cancelled.');
+        }
+        return user;
+      }
+
+      // Android / iOS / Desktop
+      final googleSignIn = GoogleSignIn.instance;
+      await googleSignIn.initialize(serverClientId: serverClientId);
+
+      final GoogleSignInAccount account = await googleSignIn.authenticate();
+      final GoogleSignInAuthentication auth = account.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        idToken: auth.idToken,
+      );
+
+      final userCredential =
+          await _firebaseAuth.signInWithCredential(credential);
+      final user = userCredential.user;
+      if (user == null) {
+        throw const AuthException('Google Sign-In failed.');
+      }
+      return user;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'popup-closed-by-user' ||
+          e.code == 'cancelled-popup-request') {
+        throw const AuthException('Google Sign-In was cancelled.');
+      }
+      throw AuthException(e.message ?? 'Google Sign-In failed.');
+    } on AuthException {
+      rethrow;
+    } catch (e) {
+      throw const AuthException('Google Sign-In failed. Please try again.');
+    }
   }
 
   @override
-  Future<void> sendOtp(String phone) async {
-    if (phone.length != 10 || int.tryParse(phone) == null) {
-      throw const AuthException('Enter a valid 10-digit phone number');
-    }
-
+  Future<void> signOut() async {
     try {
-      final response = await _client.post(
-        Uri.parse('$baseUrl/sendOtp'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'identifier': _formatIdentifier(phone)}),
-      );
-
-      if (response.statusCode != 200) {
-        final body = _tryDecode(response.body);
-        throw AuthException(
-          body['message']?.toString() ?? 'Failed to send OTP',
-        );
+      if (!kIsWeb) {
+        final googleSignIn = GoogleSignIn.instance;
+        await googleSignIn.initialize(serverClientId: serverClientId);
+        await googleSignIn.signOut();
       }
-    } on AuthException {
-      rethrow;
+      await _firebaseAuth.signOut();
     } catch (_) {
-      throw const AuthException(
-        'Unable to reach OTP service. Check your connection.',
-      );
-    }
-  }
-
-  @override
-  Future<void> verifyOtp({required String phone, required String otp}) async {
-    try {
-      final response = await _client.post(
-        Uri.parse('$baseUrl/verifyOtp'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'identifier': _formatIdentifier(phone), 'otp': otp}),
-      );
-
-      if (response.statusCode != 200) {
-        final body = _tryDecode(response.body);
-        throw AuthException(body['message']?.toString() ?? 'Invalid OTP');
-      }
-    } on AuthException {
-      rethrow;
-    } catch (_) {
-      throw const AuthException('Unable to verify OTP. Check your connection.');
-    }
-  }
-
-  Map<String, dynamic> _tryDecode(String body) {
-    try {
-      final decoded = jsonDecode(body);
-      return decoded is Map<String, dynamic> ? decoded : {};
-    } catch (_) {
-      return {};
+      await _firebaseAuth.signOut();
     }
   }
 }
